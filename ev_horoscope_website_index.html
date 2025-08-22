@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EV Horoscope 🔮</title>
+  <meta name="description" content="Check your chaotic EV horoscope. Get roasted. Buy EV merch. Fill the form.">
+  <meta property="og:title" content="EV Horoscope 🔮" />
+  <meta property="og:description" content="Check your chaotic EV horoscope. Get roasted. Buy EV merch. Fill the form." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg1: #0f1021;
+      --bg2: #1a1c3a;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f6fa;
+      --muted: #c8c9d1;
+      --acc: #7cf5ff;
+      --acc2: #b891ff;
+      --ok: #8affc1;
+      --danger: #ff7096;
+      --shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 80% -10%, #2c1a4d 0%, transparent 60%),
+                  radial-gradient(1000px 700px at 20% 120%, #0e4a53 0%, transparent 65%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+    .stars { position: fixed; inset: 0; pointer-events: none; background-image: radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.35), transparent), radial-gradient(2px 2px at 70% 60%, rgba(255,255,255,.3), transparent), radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,.25), transparent), radial-gradient(1.2px 1.2px at 90% 20%, rgba(255,255,255,.2), transparent); filter: blur(.2px); }
+    header { max-width: 980px; margin: 40px auto 16px; padding: 0 20px; text-align: center; }
+    h1 { font-size: clamp(28px, 5vw, 42px); margin: 0; letter-spacing: .5px; }
+    .sub { color: var(--muted); margin-top: 10px; font-size: 15px; }
+    .card { max-width: 1000px; margin: 18px auto; padding: 20px; }
+    .glass { background: var(--glass); border: 1px solid rgba(255,255,255,.08); box-shadow: var(--shadow); border-radius: var(--radius); backdrop-filter: blur(8px); }
+
+    /* Zodiac grid */
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 16px 0 10px; }
+    @media (min-width: 560px) { .grid{ grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (min-width: 860px) { .grid{ grid-template-columns: repeat(6, minmax(0,1fr)); } }
+
+    .z-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); cursor: pointer; transition: transform .08s ease, background .2s ease, border-color .2s ease; text-align: center; }
+    .z-btn:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.16); }
+    .z-ico { font-size: 28px; }
+    .z-name { font-size: 13px; color: var(--muted); letter-spacing: .3px; }
+
+    /* Output */
+    .out { margin-top: 12px; padding: 18px; display: none; }
+    .out.show { display: block; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding: 8px 12px; border-radius: 999px; background: rgba(124,245,255,.08); border: 1px solid rgba(124,245,255,.25); font-size: 13px; }
+    .roast { margin: 14px 0 10px; font-size: clamp(16px, 2.5vw, 18px); line-height: 1.6; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn { appearance: none; border: 0; cursor: pointer; padding: 12px 16px; border-radius: 14px; font-weight: 600; letter-spacing: .2px; transition: transform .06s ease, filter .15s ease; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(180deg, var(--acc), var(--acc2)); color: #0b0b14; }
+    .btn-ghost { background: var(--glass-strong); color: var(--text); border: 1px solid rgba(255,255,255,.14); }
+
+    footer { max-width: 980px; margin: 18px auto 40px; padding: 0 20px; text-align: center; color: var(--muted); font-size: 13px; }
+    a { color: var(--acc); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .tiny { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header>
+    <h1>EV Horoscope 🔮</h1>
+    <p class="sub">Select your sign, receive a personalised roast, then obey the stars: buy EV merch.
+    </p>
+  </header>
+
+  <main class="card glass" aria-live="polite">
+    <div class="grid" id="grid" role="list">
+      <!-- Buttons injected by JS so tab order follows the array -->
+    </div>
+
+    <section id="output" class="out glass" aria-live="polite">
+      <div class="pill" id="signPill">♈ Aries</div>
+      <p class="roast" id="roastText">Your destiny awaits…</p>
+      <div class="actions">
+        <a id="cta" class="btn btn-primary" target="_blank" rel="noopener">Buy EV Merch (the stars demand it)</a>
+        <button id="spin" class="btn btn-ghost" type="button">Spin again 🔁</button>
+        <button id="copy" class="btn btn-ghost" type="button">Copy roast 📋</button>
+        <button id="sharelink" class="btn btn-ghost" type="button">Copy sign link 🔗</button>
+      </div>
+      <p id="copied" class="tiny" role="status" aria-live="polite" style="min-height:1em;"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with ✨ chaos for EV merch. <span class="tiny">No astrology was harmed in the making of these predictions.</span></p>
+  </footer>
+
+  <script>
+    // ====== CONFIG ======
+    const FORM_URL = "https://forms.gle/GMEFJ7fmCNgixky9A"; // <-- Change this to your current merch form when needed
+
+    const SIGNS = [
+      { key: 'aries', icon: '♈', name: 'Aries' },
+      { key: 'taurus', icon: '♉', name: 'Taurus' },
+      { key: 'gemini', icon: '♊', name: 'Gemini' },
+      { key: 'cancer', icon: '♋', name: 'Cancer' },
+      { key: 'leo', icon: '♌', name: 'Leo' },
+      { key: 'virgo', icon: '♍', name: 'Virgo' },
+      { key: 'libra', icon: '♎', name: 'Libra' },
+      { key: 'scorpio', icon: '♏', name: 'Scorpio' },
+      { key: 'sagittarius', icon: '♐', name: 'Sagittarius' },
+      { key: 'capricorn', icon: '♑', name: 'Capricorn' },
+      { key: 'aquarius', icon: '♒', name: 'Aquarius' },
+      { key: 'pisces', icon: '♓', name: 'Pisces' }
+    ];
+
+    // Chaotic roasts — tweak freely
+    const ROASTS = {
+      aries: [
+        "You’ll fight anyone except the urge to buy EV merch.",
+        "Main quest: EV merch. Side quest: everything else.",
+        "Act first, think later. So click buy now, brain after."
+      ],
+      taurus: [
+        "EV merch > food. Yeah, we said it.",
+        "You like comfort. EV merch is literally wearable comfort.",
+        "Stubborn about everything except looking good. Buy it."
+      ],
+      gemini: [
+        "Buy two. One for each personality.",
+        "Say both things at once in EV merch.",
+        "Your evil twin already filled the form. Keep up."
+      ],
+      cancer: [
+        "Crying in EV merch > crying in pyjamas.",
+        "Shell? Soft. Fit? Hard. Acquire EV merch.",
+        "Mood swings stabilise at checkout."
+      ],
+      leo: [
+        "Attention won’t seek itself. EV merch is your microphone.",
+        "Spotlight requires uniform. This is it.",
+        "Mirror says yes. Crowd says yes. Cart says pending."
+      ],
+      virgo: [
+        "You found 3 typos in this site. Now find the ‘Buy’ button.",
+        "To-do list: 1) EV merch 2) Everything else.",
+        "Perfect look unlocked after purchase."
+      ],
+      libra: [
+        "Stop balancing pros & cons. Balance your wardrobe.",
+        "Flirting? Cute. Flirting in EV merch? Effective.",
+        "Indecision ends at ‘Add to cart’."
+      ],
+      scorpio: [
+        "Plot twist: your enemy already owns EV merch.",
+        "You want power? Dress like it.",
+        "Mystery is good. Mystery + EV merch is lethal."
+      ],
+      sagittarius: [
+        "You’ll book spontaneous trips but not the merch? Embarrassing.",
+        "Freedom tastes better in EV threads.",
+        "Adventure starter pack: keys, wallet, EV merch."
+      ],
+      capricorn: [
+        "Grind all you want. No merch = no legacy.",
+        "Metrics up, outfit down? Fix the bottleneck.",
+        "Invest in assets. Wearable assets = EV merch."
+      ],
+      aquarius: [
+        "You think you’re different. You’re not. Unless you buy EV merch.",
+        "Be the trend, not the think-piece.",
+        "Innovation starts with clicking the link."
+      ],
+      pisces: [
+        "Daydreams look better in EV merch.",
+        "You’re the aesthetic. The merch is the frame.",
+        "Feelings? Valid. Outfit? Pending."
+      ]
+    };
+
+    // ====== DOM ======
+    const grid = document.getElementById('grid');
+    const output = document.getElementById('output');
+    const signPill = document.getElementById('signPill');
+    const roastText = document.getElementById('roastText');
+    const cta = document.getElementById('cta');
+    const spin = document.getElementById('spin');
+    const copyBtn = document.getElementById('copy');
+    const shareBtn = document.getElementById('sharelink');
+    const copied = document.getElementById('copied');
+
+    // Inject buttons
+    SIGNS.forEach(({key, icon, name}) => {
+      const btn = document.createElement('button');
+      btn.className = 'z-btn';
+      btn.setAttribute('role', 'listitem');
+      btn.setAttribute('data-sign', key);
+      btn.innerHTML = `<div class="z-ico" aria-hidden="true">${icon}</div><div class="z-name">${name}</div>`;
+      btn.addEventListener('click', () => selectSign(key));
+      grid.appendChild(btn);
+    });
+
+    function rand(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function selectSign(key){
+      const sign = SIGNS.find(s => s.key === key);
+      if(!sign) return;
+      const roast = rand(ROASTS[key]);
+      signPill.textContent = `${sign.icon} ${sign.name}`;
+      roastText.textContent = roast;
+      cta.href = FORM_URL;
+      output.classList.add('show');
+      // Update URL param without reloading
+      const url = new URL(window.location);
+      url.searchParams.set('sign', key);
+      window.history.replaceState({}, '', url);
+    }
+
+    spin.addEventListener('click', () => {
+      const key = new URLSearchParams(location.search).get('sign') || 'aries';
+      selectSign(key);
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const txt = `${signPill.textContent} — ${roastText.textContent}\n\n👉 Buy EV merch: ${FORM_URL}`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        copied.textContent = 'Copied to clipboard!';
+      } catch(e){
+        copied.textContent = 'Copy failed. Long-press to copy.';
+      }
+      setTimeout(() => copied.textContent = '', 1800);
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      const url = new URL(window.location);
+      const currentSign = new URLSearchParams(url.search).get('sign') || 'aries';
+      url.searchParams.set('sign', currentSign);
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        copied.textContent = 'Link copied!';
+      } catch(e){
+        copied.textContent = 'Copy failed. Manually copy the URL.';
+      }
+      setTimeout(() => copied.textContent = '', 1800);
+    });
+
+    // Auto-select if ?sign= is present
+    (function initFromQuery(){
+      const q = new URLSearchParams(location.search);
+      const s = (q.get('sign')||'').toLowerCase();
+      if (ROASTS[s]) selectSign(s);
+    })();
+  </script>
+</body>
+</html>
